@@ -1,0 +1,21 @@
+﻿# The Old Groves - current objective shown in the Round Table window (story scope)
+
+TogRoundTableObjective = {
+	type = all
+
+	text = {
+		trigger = { var:tog_rt_stage = 1 }
+		localization_key = tog_rt_obj_seek
+	}
+	text = {
+		trigger = { var:tog_rt_stage = 2 }
+		localization_key = tog_rt_obj_court
+	}
+	text = {
+		trigger = { var:tog_rt_stage = 3 }
+		localization_key = tog_rt_obj_build
+	}
+	text = {
+		localization_key = tog_rt_obj_seats
+	}
+}

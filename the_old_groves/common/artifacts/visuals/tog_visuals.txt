@@ -845,3 +845,10 @@ tog_verses_book = {
 		reference = tgp_chinese_book_01_a_entity
 	}
 }
+
+# The Round Table: the vanilla table model and icon until our own icon is made.
+tog_round_table = {
+	default_type = pedestal
+	icon = "artifact_mena_table.dds"
+	asset = ep1_mena_table_entity
+}

@@ -1,0 +1,26 @@
+﻿# The Old Groves - Arthurian block triggers.
+
+# Character scope: may take a seat at the Table of $OWNER$ (a fighter of their court,
+# not seated yet).
+tog_round_table_candidate_trigger = {
+	is_alive = yes
+	is_adult = yes
+	NOT = { this = $OWNER$ }
+	NOT = { has_trait = tog_round_table_companion }
+	OR = {
+		is_courtier_of = $OWNER$
+		is_knight_of = $OWNER$
+	}
+	OR = {
+		is_knight_of = $OWNER$
+		prowess >= 10
+	}
+}
+
+# Character scope: owns the Round Table story at stage $STAGE$ or later.
+tog_round_table_stage_trigger = {
+	any_owned_story = {
+		story_type = tog_story_round_table
+		var:tog_rt_stage >= $STAGE$
+	}
+}

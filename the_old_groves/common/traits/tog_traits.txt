@@ -109,3 +109,14 @@ tog_cloistered = {
 	shown_in_encyclopedia = no
 	shown_in_ruler_designer = no
 }
+
+# Companion of the Round Table (Arthurian block): a seat at the Table, twelve in the
+# world. "Companion", not "knight": chivalry comes in the 11th-12th century.
+tog_round_table_companion = {
+	category = fame
+	icon = blademaster_base.dds
+	prowess = 2
+	monthly_prestige = 0.25
+	same_opinion = 10
+	shown_in_ruler_designer = no
+}

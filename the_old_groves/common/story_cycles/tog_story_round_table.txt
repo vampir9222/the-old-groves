@@ -1,0 +1,83 @@
+﻿# The Old Groves - the Round Table, shown in the Situations window.
+# Stages (var tog_rt_stage):
+# 1 rumour of a man of Arthur's line in Dyfed; envoys sent (tog_arthur.0001)
+# 2 Arthfael at court (tog_arthur.0002)
+# 3 Arthfael proposes the Round Table (tog_arthur.0003): build decision open
+# 4 the Table is built (tog_arthur.0010): seats given, place of honour chosen
+# "Companion" rather than "knight": chivalry is 11th-12th century; Arthur's men are
+# his companions (gwyr Arthur, teulu), as Dubgall's were his.
+
+tog_story_round_table = {
+	visible = yes
+
+	icon = {
+		reference = "gfx/interface/icons/artifact/artifact_chronicle.dds"
+	}
+
+	# Placeholder until our own illustration of the Table (1592x848).
+	background = {
+		reference = "gfx/interface/illustrations/event_scenes/fp1_throneroom_tribal.dds"
+	}
+
+	visualization = {
+		custom_string_key = "tog_story_round_table_info"
+		artifact = {
+			variable_name = "tog_rt_table"
+			label = "tog_story_round_table_table"
+		}
+		character = {
+			variable_name = "tog_rt_heir"
+			label = "tog_story_round_table_heir"
+		}
+		character = {
+			variable_name = "tog_rt_honour"
+			label = "tog_story_round_table_honour"
+		}
+		basic_counter = {
+			variable_name = "tog_rt_seats"
+			min = 0
+			max = 12
+			label = "tog_story_round_table_seats"
+			min_label = "tog_story_round_table_seats_min"
+			max_label = "tog_story_round_table_seats_max"
+		}
+		decisions = { tog_build_round_table_decision tog_seat_companion_decision tog_honour_seat_decision }
+		traits = { tog_round_table_companion }
+		character_list = {
+			variable_name = "tog_rt_companions"
+			label = "tog_story_round_table_companions"
+		}
+	}
+
+	on_setup = {
+		set_variable = {
+			name = tog_rt_stage
+			value = 1
+		}
+		set_variable = {
+			name = tog_rt_seats
+			value = 0
+		}
+	}
+
+	on_owner_death = {
+		# The Table passes to the heir.
+		if = {
+			limit = { exists = story_owner.player_heir }
+			make_story_owner = story_owner.player_heir
+		}
+		else = {
+			end_story = yes
+		}
+	}
+
+	# The dead leave their seat; the counter follows the living companions.
+	effect_group = {
+		months = 1
+		trigger = { var:tog_rt_stage >= 4 }
+		triggered_effect = {
+			trigger = { always = yes }
+			effect = { tog_round_table_refresh_effect = yes }
+		}
+	}
+}

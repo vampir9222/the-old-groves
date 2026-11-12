@@ -159,3 +159,11 @@ tog_offerings_02_modifier = {
 	monthly_income = 2
 	monthly_prestige = 0.5
 }
+
+# The Round Table (court artefact, tog_create_round_table_effect).
+tog_round_table_modifier = {
+	icon = prestige_positive
+	knight_effectiveness_mult = 0.1
+	knight_limit = 1
+	vassal_opinion = 5
+}

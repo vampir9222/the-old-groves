@@ -1,0 +1,188 @@
+﻿# The Old Groves - Arthurian block: the heir of Arthur and the Round Table.
+# Story: common/story_cycles/tog_story_round_table.txt. Events: tog_arthur.
+
+# While driving out the Saxons, a druidist hears of a man of Arthur's line who
+# stands against them in Dyfed, and sends for him. Once in the world.
+tog_seek_arthur_heir_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_misc.dds"
+	}
+	decision_group_type = major
+	desc = tog_seek_arthur_heir_decision_desc
+	selection_tooltip = tog_seek_arthur_heir_decision_tooltip
+	confirm_text = tog_seek_arthur_heir_decision_confirm
+
+	ai_check_interval = 0
+
+	is_shown = {
+		is_ai = no
+		religion = religion:tog_celtic_religion
+		NOT = { exists = global_var:tog_arthur_sought }
+	}
+
+	is_valid = {
+		custom_tooltip = {
+			text = tog_seek_arthur_heir_war_tt
+			any_character_war = {
+				primary_attacker = root
+				OR = {
+					using_cb = tog_expel_saxons_cb
+					using_cb = tog_expel_saxons_adventurer_cb
+				}
+			}
+		}
+	}
+
+	cost = {
+		prestige = 100
+	}
+
+	effect = {
+		custom_tooltip = tog_seek_arthur_heir_decision_effect_tt
+		hidden_effect = {
+			set_global_variable = { name = tog_arthur_sought value = yes }
+			create_story = tog_story_round_table
+			trigger_event = tog_arthur.0001
+		}
+	}
+
+	ai_potential = { always = no }
+	ai_will_do = { base = 0 }
+}
+
+# Proposed by Arthfael (tog_arthur.0003): build the Table. He must be at court.
+tog_build_round_table_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_misc.dds"
+	}
+	decision_group_type = major
+	desc = tog_build_round_table_decision_desc
+	selection_tooltip = tog_build_round_table_decision_tooltip
+	confirm_text = tog_build_round_table_decision_confirm
+
+	ai_check_interval = 0
+
+	is_shown = {
+		is_ai = no
+		tog_round_table_stage_trigger = { STAGE = 3 }
+		NOT = { exists = global_var:tog_round_table_built }
+	}
+
+	is_valid = {
+		custom_tooltip = {
+			text = tog_build_round_table_heir_tt
+			any_owned_story = {
+				story_type = tog_story_round_table
+				# If he died meanwhile (slot cleared by the story), the Table can still be built.
+				OR = {
+					NOT = { exists = var:tog_rt_heir }
+					var:tog_rt_heir = { is_courtier_of = root }
+				}
+			}
+		}
+	}
+
+	# About a year of income (vanilla scaled value), and prestige.
+	cost = {
+		gold = major_gold_value
+		prestige = 500
+	}
+
+	effect = {
+		custom_tooltip = tog_build_round_table_decision_effect_tt
+		hidden_effect = {
+			tog_create_round_table_effect = yes
+			random_owned_story = {
+				limit = { story_type = tog_story_round_table }
+				set_variable = { name = tog_rt_stage value = 4 }
+				set_variable = { name = tog_rt_table value = scope:tog_round_table }
+			}
+			trigger_event = tog_arthur.0010
+		}
+	}
+
+	ai_potential = { always = no }
+	ai_will_do = { base = 0 }
+}
+
+# Give a free seat to a fighter of the court (tog_arthur.0020). Twelve seats.
+tog_seat_companion_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_misc.dds"
+	}
+	desc = tog_seat_companion_decision_desc
+	selection_tooltip = tog_seat_companion_decision_tooltip
+	confirm_text = tog_seat_companion_decision_confirm
+
+	ai_check_interval = 0
+
+	is_shown = {
+		is_ai = no
+		tog_round_table_stage_trigger = { STAGE = 4 }
+	}
+
+	is_valid = {
+		custom_tooltip = {
+			text = tog_seat_companion_free_tt
+			any_owned_story = {
+				story_type = tog_story_round_table
+				var:tog_rt_seats < 12
+			}
+		}
+		custom_tooltip = {
+			text = tog_seat_companion_candidate_tt
+			any_courtier_or_guest = {
+				tog_round_table_candidate_trigger = { OWNER = root }
+			}
+		}
+	}
+
+	effect = {
+		custom_tooltip = tog_seat_companion_decision_effect_tt
+		hidden_effect = { trigger_event = tog_arthur.0020 }
+	}
+
+	ai_potential = { always = no }
+	ai_will_do = { base = 0 }
+}
+
+# Choose who sits at the place of honour, at your right hand (tog_arthur.0030).
+tog_honour_seat_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_misc.dds"
+	}
+	desc = tog_honour_seat_decision_desc
+	selection_tooltip = tog_honour_seat_decision_tooltip
+	confirm_text = tog_honour_seat_decision_confirm
+
+	ai_check_interval = 0
+
+	is_shown = {
+		is_ai = no
+		tog_round_table_stage_trigger = { STAGE = 4 }
+	}
+
+	is_valid = {
+		custom_tooltip = {
+			text = tog_honour_seat_choice_tt
+			any_owned_story = {
+				story_type = tog_story_round_table
+				any_in_list = {
+					variable = tog_rt_companions
+					is_alive = yes
+					count >= 2
+				}
+			}
+		}
+	}
+
+	cooldown = { years = 1 }
+
+	effect = {
+		custom_tooltip = tog_honour_seat_decision_effect_tt
+		hidden_effect = { trigger_event = tog_arthur.0030 }
+	}
+
+	ai_potential = { always = no }
+	ai_will_do = { base = 0 }
+}

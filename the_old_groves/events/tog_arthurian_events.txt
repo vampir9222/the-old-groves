@@ -1,0 +1,427 @@
+﻿namespace = tog_arthur
+
+# The Old Groves - Arthurian block: the heir of Arthur and the Round Table.
+# 0001 rumour of Arthur's heir (tog_seek_arthur_heir_decision)
+# 0002 Arthfael comes to court
+# 0003 Arthfael proposes the Round Table
+# 0010 the Table is built: the first companions take their seats
+# 0020 a seat is given (tog_seat_companion_decision)
+# 0030 the place of honour (tog_honour_seat_decision)
+
+# A rumour from the Saxon war: a man of Arthur's line holds them back in Dyfed.
+tog_arthur.0001 = {
+	type = character_event
+	title = tog_arthur.0001.t
+	desc = tog_arthur.0001.desc
+	theme = war
+	override_background = { reference = army_camp }
+	left_portrait = {
+		character = root
+		animation = interested
+	}
+
+	option = {
+		name = tog_arthur.0001.a
+		custom_tooltip = tog_arthur.0001.a.tt
+		hidden_effect = {
+			trigger_event = {
+				id = tog_arthur.0002
+				days = { 30 60 }
+			}
+		}
+	}
+}
+
+# Arthfael, of the line of Arthur ap Pedr (Dyfed genealogies), comes to court.
+tog_arthur.0002 = {
+	type = character_event
+	title = tog_arthur.0002.t
+	desc = tog_arthur.0002.desc
+	theme = realm
+	override_background = { reference = throne_room_tribal }
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+	right_portrait = {
+		character = scope:tog_arthfael
+		animation = personality_bold
+	}
+
+	immediate = {
+		create_character = {
+			name = "Arthfael"
+			age = 27
+			gender = male
+			culture = culture:welsh
+			faith = title:b_st_davids.title_province.faith
+			dynasty = generate
+			location = root.location
+			trait = brave
+			trait = just
+			trait = education_martial_3
+			martial = 12
+			prowess = 16
+			save_scope_as = tog_arthfael
+		}
+		scope:tog_arthfael = {
+			house ?= { set_house_name = tog_house_pedr }
+		}
+		add_courtier = scope:tog_arthfael
+		random_owned_story = {
+			limit = { story_type = tog_story_round_table }
+			set_variable = { name = tog_rt_stage value = 2 }
+			set_variable = { name = tog_rt_heir value = scope:tog_arthfael }
+		}
+	}
+
+	# Welcome him as he is.
+	option = {
+		name = tog_arthur.0002.a
+		scope:tog_arthfael = {
+			add_opinion = {
+				target = root
+				modifier = respect_opinion
+				opinion = 10
+			}
+		}
+		hidden_effect = {
+			trigger_event = {
+				id = tog_arthur.0003
+				days = { 60 120 }
+			}
+		}
+	}
+
+	# Open the groves to him: he takes the faith of his forefathers.
+	option = {
+		name = tog_arthur.0002.b
+		scope:tog_arthfael = {
+			set_character_faith = root.faith
+			set_character_rite = root.rite
+		}
+		add_piety = -50
+		hidden_effect = {
+			trigger_event = {
+				id = tog_arthur.0003
+				days = { 60 120 }
+			}
+		}
+	}
+}
+
+# Arthfael proposes a table with no head, where the companions sit as equals.
+tog_arthur.0003 = {
+	type = character_event
+	title = tog_arthur.0003.t
+	desc = tog_arthur.0003.desc
+	theme = realm
+	override_background = { reference = throne_room_tribal }
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:tog_arthfael
+		animation = debating
+	}
+
+	trigger = {
+		any_owned_story = {
+			story_type = tog_story_round_table
+			var:tog_rt_heir ?= { is_alive = yes }
+		}
+	}
+
+	immediate = {
+		random_owned_story = {
+			limit = { story_type = tog_story_round_table }
+			var:tog_rt_heir = { save_scope_as = tog_arthfael }
+			set_variable = { name = tog_rt_stage value = 3 }
+		}
+	}
+
+	option = {
+		name = tog_arthur.0003.a
+		custom_tooltip = tog_arthur.0003.a.tt
+	}
+}
+
+# The Table is built: Arthfael and the living companions of the quest take their seats.
+# Five portraits at most: you, Arthfael, and the three best fighters among the others;
+# the option tooltip names every one of them.
+tog_arthur.0010 = {
+	type = character_event
+	title = tog_arthur.0010.t
+	desc = tog_arthur.0010.desc
+	theme = realm
+	override_background = { reference = throne_room_tribal }
+	override_sound = { reference = "event:/MUSIC/Cues/Events/Positive/mx_cue_postive_effect" }
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+	right_portrait = {
+		character = scope:tog_arthfael
+		animation = personality_honorable
+	}
+	lower_left_portrait = scope:tog_rt_show_1
+	lower_center_portrait = scope:tog_rt_show_2
+	lower_right_portrait = scope:tog_rt_show_3
+
+	immediate = {
+		random_owned_story = {
+			limit = { story_type = tog_story_round_table }
+			save_scope_as = tog_rt_story
+			var:tog_rt_heir ?= { save_scope_as = tog_arthfael }
+		}
+		random_owned_story = {
+			limit = { story_type = tog_story_old_groves }
+			ordered_in_list = {
+				variable = tog_companions
+				limit = { is_alive = yes }
+				order_by = prowess
+				position = 0
+				save_scope_as = tog_rt_show_1
+			}
+			ordered_in_list = {
+				variable = tog_companions
+				limit = { is_alive = yes }
+				order_by = prowess
+				position = 1
+				save_scope_as = tog_rt_show_2
+			}
+			ordered_in_list = {
+				variable = tog_companions
+				limit = { is_alive = yes }
+				order_by = prowess
+				position = 2
+				save_scope_as = tog_rt_show_3
+			}
+		}
+	}
+
+	option = {
+		name = tog_arthur.0010.a
+		if = {
+			limit = { exists = scope:tog_arthfael }
+			tog_seat_companion_effect = { WHO = scope:tog_arthfael }
+		}
+		random_owned_story = {
+			limit = { story_type = tog_story_old_groves }
+			every_in_list = {
+				variable = tog_companions
+				limit = {
+					is_alive = yes
+					NOT = { has_trait = tog_round_table_companion }
+				}
+				save_scope_as = tog_rt_new
+				root = { tog_seat_companion_effect = { WHO = scope:tog_rt_new } }
+			}
+		}
+	}
+}
+
+# A seat is given: the six best fighters of the court who have none yet.
+tog_arthur.0020 = {
+	type = character_event
+	title = tog_arthur.0020.t
+	desc = tog_arthur.0020.desc
+	theme = realm
+	override_background = { reference = throne_room_tribal }
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+
+	immediate = {
+		random_owned_story = {
+			limit = { story_type = tog_story_round_table }
+			save_scope_as = tog_rt_story
+		}
+		ordered_courtier = {
+			limit = { tog_round_table_candidate_trigger = { OWNER = root } }
+			order_by = prowess
+			position = 0
+			save_scope_as = tog_rt_cand_1
+		}
+		ordered_courtier = {
+			limit = { tog_round_table_candidate_trigger = { OWNER = root } }
+			order_by = prowess
+			position = 1
+			save_scope_as = tog_rt_cand_2
+		}
+		ordered_courtier = {
+			limit = { tog_round_table_candidate_trigger = { OWNER = root } }
+			order_by = prowess
+			position = 2
+			save_scope_as = tog_rt_cand_3
+		}
+		ordered_courtier = {
+			limit = { tog_round_table_candidate_trigger = { OWNER = root } }
+			order_by = prowess
+			position = 3
+			save_scope_as = tog_rt_cand_4
+		}
+		ordered_courtier = {
+			limit = { tog_round_table_candidate_trigger = { OWNER = root } }
+			order_by = prowess
+			position = 4
+			save_scope_as = tog_rt_cand_5
+		}
+		ordered_courtier = {
+			limit = { tog_round_table_candidate_trigger = { OWNER = root } }
+			order_by = prowess
+			position = 5
+			save_scope_as = tog_rt_cand_6
+		}
+	}
+
+	option = {
+		name = tog_arthur.0020.c1
+		trigger = { exists = scope:tog_rt_cand_1 }
+		tog_seat_companion_effect = { WHO = scope:tog_rt_cand_1 }
+	}
+	option = {
+		name = tog_arthur.0020.c2
+		trigger = { exists = scope:tog_rt_cand_2 }
+		tog_seat_companion_effect = { WHO = scope:tog_rt_cand_2 }
+	}
+	option = {
+		name = tog_arthur.0020.c3
+		trigger = { exists = scope:tog_rt_cand_3 }
+		tog_seat_companion_effect = { WHO = scope:tog_rt_cand_3 }
+	}
+	option = {
+		name = tog_arthur.0020.c4
+		trigger = { exists = scope:tog_rt_cand_4 }
+		tog_seat_companion_effect = { WHO = scope:tog_rt_cand_4 }
+	}
+	option = {
+		name = tog_arthur.0020.c5
+		trigger = { exists = scope:tog_rt_cand_5 }
+		tog_seat_companion_effect = { WHO = scope:tog_rt_cand_5 }
+	}
+	option = {
+		name = tog_arthur.0020.c6
+		trigger = { exists = scope:tog_rt_cand_6 }
+		tog_seat_companion_effect = { WHO = scope:tog_rt_cand_6 }
+	}
+	option = {
+		name = tog_arthur.0020.none
+	}
+}
+
+# The place of honour, at your right hand: shown apart in the Situations window.
+tog_arthur.0030 = {
+	type = character_event
+	title = tog_arthur.0030.t
+	desc = tog_arthur.0030.desc
+	theme = realm
+	override_background = { reference = throne_room_tribal }
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+
+	immediate = {
+		random_owned_story = {
+			limit = { story_type = tog_story_round_table }
+			save_scope_as = tog_rt_story
+			ordered_in_list = {
+				variable = tog_rt_companions
+				limit = {
+					is_alive = yes
+					NOT = { scope:tog_rt_story.var:tog_rt_honour ?= this }
+				}
+				order_by = prowess
+				position = 0
+				save_scope_as = tog_rt_cand_1
+			}
+			ordered_in_list = {
+				variable = tog_rt_companions
+				limit = {
+					is_alive = yes
+					NOT = { scope:tog_rt_story.var:tog_rt_honour ?= this }
+				}
+				order_by = prowess
+				position = 1
+				save_scope_as = tog_rt_cand_2
+			}
+			ordered_in_list = {
+				variable = tog_rt_companions
+				limit = {
+					is_alive = yes
+					NOT = { scope:tog_rt_story.var:tog_rt_honour ?= this }
+				}
+				order_by = prowess
+				position = 2
+				save_scope_as = tog_rt_cand_3
+			}
+			ordered_in_list = {
+				variable = tog_rt_companions
+				limit = {
+					is_alive = yes
+					NOT = { scope:tog_rt_story.var:tog_rt_honour ?= this }
+				}
+				order_by = prowess
+				position = 3
+				save_scope_as = tog_rt_cand_4
+			}
+			ordered_in_list = {
+				variable = tog_rt_companions
+				limit = {
+					is_alive = yes
+					NOT = { scope:tog_rt_story.var:tog_rt_honour ?= this }
+				}
+				order_by = prowess
+				position = 4
+				save_scope_as = tog_rt_cand_5
+			}
+			ordered_in_list = {
+				variable = tog_rt_companions
+				limit = {
+					is_alive = yes
+					NOT = { scope:tog_rt_story.var:tog_rt_honour ?= this }
+				}
+				order_by = prowess
+				position = 5
+				save_scope_as = tog_rt_cand_6
+			}
+		}
+	}
+
+	option = {
+		name = tog_arthur.0030.c1
+		trigger = { exists = scope:tog_rt_cand_1 }
+		tog_honour_seat_effect = { WHO = scope:tog_rt_cand_1 }
+	}
+	option = {
+		name = tog_arthur.0030.c2
+		trigger = { exists = scope:tog_rt_cand_2 }
+		tog_honour_seat_effect = { WHO = scope:tog_rt_cand_2 }
+	}
+	option = {
+		name = tog_arthur.0030.c3
+		trigger = { exists = scope:tog_rt_cand_3 }
+		tog_honour_seat_effect = { WHO = scope:tog_rt_cand_3 }
+	}
+	option = {
+		name = tog_arthur.0030.c4
+		trigger = { exists = scope:tog_rt_cand_4 }
+		tog_honour_seat_effect = { WHO = scope:tog_rt_cand_4 }
+	}
+	option = {
+		name = tog_arthur.0030.c5
+		trigger = { exists = scope:tog_rt_cand_5 }
+		tog_honour_seat_effect = { WHO = scope:tog_rt_cand_5 }
+	}
+	option = {
+		name = tog_arthur.0030.c6
+		trigger = { exists = scope:tog_rt_cand_6 }
+		tog_honour_seat_effect = { WHO = scope:tog_rt_cand_6 }
+	}
+	option = {
+		name = tog_arthur.0030.none
+	}
+}

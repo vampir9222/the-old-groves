@@ -41,3 +41,19 @@ tog_relic_crown_template = {
 
 	unique = yes
 }
+
+# The Round Table: a court artefact, unique in the world, useful to anyone.
+tog_round_table_template = {
+	can_equip = {
+		always = yes
+	}
+
+	can_benefit = {
+		always = yes
+	}
+
+	fallback = {
+	}
+
+	unique = yes
+}

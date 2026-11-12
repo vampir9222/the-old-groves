@@ -1,0 +1,91 @@
+﻿# The Old Groves - Arthurian block: the Round Table (common/story_cycles/tog_story_round_table.txt).
+
+# Character scope: the founder creates the Table (court artefact, unique in the world).
+tog_create_round_table_effect = {
+	if = {
+		limit = { NOT = { exists = global_var:tog_round_table_built } }
+		set_global_variable = { name = tog_round_table_built value = yes }
+		save_scope_value_as = { name = wealth value = 80 }
+		save_scope_value_as = { name = quality value = 80 }
+		save_scope_as = owner # the artifact visuals read scope:owner
+		create_artifact = {
+			name = tog_round_table_name
+			description = tog_round_table_description
+			template = tog_round_table_template
+			type = pedestal
+			visuals = tog_round_table
+			wealth = 80
+			quality = 80
+			modifier = tog_round_table_modifier
+			save_scope_as = tog_round_table
+			decaying = no
+		}
+	}
+}
+
+# Character scope (the owner of the Table), scope:tog_rt_story saved: seats $WHO$.
+tog_seat_companion_effect = {
+	$WHO$ = {
+		add_trait = tog_round_table_companion
+		add_opinion = {
+			target = root
+			modifier = respect_opinion
+			opinion = 15
+		}
+	}
+	scope:tog_rt_story = {
+		add_to_variable_list = { name = tog_rt_companions target = $WHO$ }
+		change_variable = { name = tog_rt_seats add = 1 }
+		if = {
+			limit = { NOT = { exists = var:tog_rt_honour } }
+			set_variable = { name = tog_rt_honour value = $WHO$ }
+		}
+	}
+}
+
+# Story scope: the dead leave their seat, the place of honour and the heir's slot.
+tog_round_table_refresh_effect = {
+	every_in_list = {
+		variable = tog_rt_companions
+		limit = { is_alive = no }
+		add_to_temporary_list = tog_rt_dead
+	}
+	every_in_list = {
+		list = tog_rt_dead
+		save_temporary_scope_as = tog_rt_dead_one
+		root = { remove_list_variable = { name = tog_rt_companions target = scope:tog_rt_dead_one } }
+	}
+	set_variable = { name = tog_rt_seats value = 0 }
+	every_in_list = {
+		variable = tog_rt_companions
+		root = { change_variable = { name = tog_rt_seats add = 1 } }
+	}
+	if = {
+		limit = { var:tog_rt_honour ?= { is_alive = no } }
+		remove_variable = tog_rt_honour
+	}
+	if = {
+		limit = { var:tog_rt_heir ?= { is_alive = no } }
+		remove_variable = tog_rt_heir
+		# Dead before proposing the Table: his idea stays, the Table can be built.
+		if = {
+			limit = { var:tog_rt_stage = 2 }
+			set_variable = { name = tog_rt_stage value = 3 }
+		}
+	}
+}
+
+# Character scope (the owner of the Table), scope:tog_rt_story saved: $WHO$ takes
+# the place of honour, at the owner's right hand.
+tog_honour_seat_effect = {
+	scope:tog_rt_story = {
+		set_variable = { name = tog_rt_honour value = $WHO$ }
+	}
+	$WHO$ = {
+		add_opinion = {
+			target = root
+			modifier = respect_opinion
+			opinion = 20
+		}
+	}
+}
