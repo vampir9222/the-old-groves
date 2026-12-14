@@ -64,7 +64,27 @@ tog_story_round_table = {
 		# The Table passes to the heir.
 		if = {
 			limit = { exists = story_owner.player_heir }
-			make_story_owner = story_owner.player_heir
+			story_owner.player_heir = { save_scope_as = tog_rt_new_owner }
+			make_story_owner = scope:tog_rt_new_owner
+			# The event waiting on the dead owner is lost: the heir receives it.
+			if = {
+				limit = { var:tog_rt_stage = 1 }
+				scope:tog_rt_new_owner = {
+					trigger_event = {
+						id = tog_arthur.0002
+						days = { 30 60 }
+					}
+				}
+			}
+			else_if = {
+				limit = { var:tog_rt_stage = 2 }
+				scope:tog_rt_new_owner = {
+					trigger_event = {
+						id = tog_arthur.0003
+						days = { 60 120 }
+					}
+				}
+			}
 		}
 		else = {
 			end_story = yes
@@ -72,9 +92,10 @@ tog_story_round_table = {
 	}
 
 	# The dead leave their seat; the counter follows the living companions.
+	# From stage 2: if Arthfael dies before proposing the Table, it can still be built.
 	effect_group = {
 		months = 1
-		trigger = { var:tog_rt_stage >= 4 }
+		trigger = { var:tog_rt_stage >= 2 }
 		triggered_effect = {
 			trigger = { always = yes }
 			effect = { tog_round_table_refresh_effect = yes }

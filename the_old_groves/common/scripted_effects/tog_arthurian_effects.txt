@@ -25,10 +25,11 @@ tog_create_round_table_effect = {
 
 # Character scope (the owner of the Table), scope:tog_rt_story saved: seats $WHO$.
 tog_seat_companion_effect = {
+	save_temporary_scope_as = tog_rt_owner
 	$WHO$ = {
 		add_trait = tog_round_table_companion
 		add_opinion = {
-			target = root
+			target = scope:tog_rt_owner
 			modifier = respect_opinion
 			opinion = 15
 		}

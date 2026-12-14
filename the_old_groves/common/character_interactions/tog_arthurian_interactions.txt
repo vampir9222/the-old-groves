@@ -1,0 +1,52 @@
+﻿# The Old Groves - Arthurian block: interactions.
+
+# Right click on a member of your court (or one of your knights): offer a free seat
+# at the Round Table. Free choice, unlike tog_seat_companion_decision, which lists
+# the six best fighters of the court.
+tog_offer_round_table_seat_interaction = {
+	category = interaction_category_friendly
+	icon = honorary_titles
+	interface_priority = 60
+
+	desc = tog_offer_round_table_seat_interaction_desc
+
+	is_shown = {
+		scope:actor = {
+			is_ai = no
+			tog_round_table_stage_trigger = { STAGE = 4 }
+		}
+		scope:recipient = {
+			NOT = { this = scope:actor }
+			NOT = { has_trait = tog_round_table_companion }
+			OR = {
+				is_courtier_of = scope:actor
+				is_knight_of = scope:actor
+			}
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:recipient = { is_adult = yes }
+		custom_tooltip = {
+			text = tog_seat_companion_free_tt
+			scope:actor = {
+				any_owned_story = {
+					story_type = tog_story_round_table
+					var:tog_rt_seats < 12
+				}
+			}
+		}
+	}
+
+	on_accept = {
+		scope:actor = {
+			random_owned_story = {
+				limit = { story_type = tog_story_round_table }
+				save_scope_as = tog_rt_story
+			}
+			tog_seat_companion_effect = { WHO = scope:recipient }
+		}
+	}
+
+	auto_accept = yes
+}

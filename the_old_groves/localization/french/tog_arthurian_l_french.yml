@@ -36,6 +36,8 @@
  tog_seat_companion_decision_effect_tt: "Tu choisis parmi les six meilleurs combattants de ta cour qui n'ont pas encore de siège."
  tog_seat_companion_free_tt: "Un siège est libre (douze au plus)"
  tog_seat_companion_candidate_tt: "Un combattant de ta cour n'a pas encore de siège"
+ tog_offer_round_table_seat_interaction: "Offrir un siège à la Table ronde"
+ tog_offer_round_table_seat_interaction_desc: "Tu donnes un siège libre de la Table ronde à [recipient.GetShortUIName]."
  tog_honour_seat_decision: "Choisir la place d'honneur"
  tog_honour_seat_decision_desc: "À ta droite siège le compagnon que tu honores le plus. Tous les autres le savent."
  tog_honour_seat_decision_tooltip: "Tu choisis qui siège à ta droite."
