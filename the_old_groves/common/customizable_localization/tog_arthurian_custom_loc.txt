@@ -16,6 +16,13 @@ TogRoundTableObjective = {
 		localization_key = tog_rt_obj_build
 	}
 	text = {
+		trigger = {
+			exists = var:tog_rt_dream
+			NOT = { exists = var:tog_rt_sword }
+		}
+		localization_key = tog_rt_obj_lake
+	}
+	text = {
 		localization_key = tog_rt_obj_seats
 	}
 }

@@ -4,6 +4,8 @@
 # 2 Arthfael at court (tog_arthur.0002)
 # 3 Arthfael proposes the Round Table (tog_arthur.0003): build decision open
 # 4 the Table is built (tog_arthur.0010): seats given, place of honour chosen
+# Then, outside the stages: var tog_rt_dream (the dream of the Lady of the Lake,
+# tog_arthur.0040) and var tog_rt_sword (Excalibur, received at the lake of Môn)
 # "Companion" rather than "knight": chivalry is 11th-12th century; Arthur's men are
 # his companions (gwyr Arthur, teulu), as Dubgall's were his.
 
@@ -41,7 +43,11 @@ tog_story_round_table = {
 			min_label = "tog_story_round_table_seats_min"
 			max_label = "tog_story_round_table_seats_max"
 		}
-		decisions = { tog_build_round_table_decision tog_seat_companion_decision tog_honour_seat_decision }
+		artifact = {
+			variable_name = "tog_rt_sword"
+			label = "tog_story_round_table_sword"
+		}
+		decisions = { tog_build_round_table_decision tog_seat_companion_decision tog_honour_seat_decision tog_lake_of_mon_decision }
 		traits = { tog_round_table_companion }
 		character_list = {
 			variable_name = "tog_rt_companions"
@@ -99,6 +105,21 @@ tog_story_round_table = {
 		triggered_effect = {
 			trigger = { always = yes }
 			effect = { tog_round_table_refresh_effect = yes }
+		}
+	}
+
+	# The dream of the Lady of the Lake, four to eight months after the Table
+	# (tog_arthur.0040): it opens the journey to the lake of Môn, for Excalibur.
+	effect_group = {
+		months = 1
+		trigger = {
+			var:tog_rt_stage >= 4
+			NOT = { exists = var:tog_rt_dream }
+			NOT = { exists = global_var:tog_excalibur_found }
+		}
+		triggered_effect = {
+			trigger = { always = yes }
+			effect = { tog_round_table_dream_tick_effect = yes }
 		}
 	}
 }

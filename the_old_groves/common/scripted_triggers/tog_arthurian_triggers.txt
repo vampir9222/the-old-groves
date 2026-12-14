@@ -24,3 +24,20 @@ tog_round_table_stage_trigger = {
 		var:tog_rt_stage >= $STAGE$
 	}
 }
+
+# Character scope: owns the spear of Lug (tog_create_spear_of_lug_effect).
+tog_has_spear_of_lug_trigger = {
+	any_character_artifact = { has_artifact_modifier = tog_spear_of_lug_modifier }
+}
+
+# Character scope: Lailoken himself (not an heir) is alive and at the court of $OWNER$.
+tog_lailoken_at_court_trigger = {
+	any_owned_story = {
+		story_type = tog_story_old_groves
+		var:tog_lailoken ?= {
+			is_alive = yes
+			NOT = { has_character_flag = tog_heir_companion }
+			is_courtier_of = $OWNER$
+		}
+	}
+}

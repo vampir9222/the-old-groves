@@ -90,3 +90,85 @@ tog_honour_seat_effect = {
 		}
 	}
 }
+
+# Story scope, monthly once the Table is built: the dream of the Lady of the Lake
+# comes four to eight months later, to an adult owner of the faith who is free.
+tog_round_table_dream_tick_effect = {
+	if = {
+		limit = { NOT = { exists = var:tog_rt_wait } }
+		set_variable = { name = tog_rt_wait value = 0 }
+	}
+	change_variable = { name = tog_rt_wait add = 1 }
+	if = {
+		limit = {
+			var:tog_rt_wait >= 4
+			story_owner = {
+				is_adult = yes
+				is_imprisoned = no
+				religion = religion:tog_celtic_religion
+			}
+		}
+		if = {
+			limit = { var:tog_rt_wait >= 8 }
+			story_owner = { trigger_event = tog_arthur.0040 }
+		}
+		else = {
+			random = {
+				chance = 25
+				story_owner = { trigger_event = tog_arthur.0040 }
+			}
+		}
+	}
+}
+
+# Character scope: the journey to the lake of Môn (tog_lake_of_mon_decision).
+tog_travel_to_lake_effect = {
+	if = {
+		limit = { location = title:b_yns_mon.title_province }
+		trigger_event = tog_arthur.0041
+	}
+	else_if = {
+		limit = { is_landless_adventurer = yes }
+		start_travel_plan = {
+			destination = title:b_yns_mon.title_province
+			on_arrival_event = tog_arthur.0041
+			on_arrival_destinations = last
+			return_trip = no
+			travel_with_domicile = yes
+		}
+	}
+	else = {
+		start_travel_plan = {
+			destination = title:b_yns_mon.title_province
+			on_arrival_event = tog_arthur.0041
+			on_arrival_destinations = last
+			return_trip = no
+		}
+	}
+}
+
+# Character scope: Excalibur, the sword of Nuada, fourth treasure of the Tuatha Dé,
+# given back by the lake of Môn. Worn, unique in the world. The "Excalibur" of the
+# base game are court pieces it calls fakes itself: they are left alone.
+tog_create_excalibur_effect = {
+	if = {
+		limit = { NOT = { exists = global_var:tog_excalibur_found } }
+		set_global_variable = { name = tog_excalibur_found value = yes }
+		# Weapons pick their features from these saved values.
+		save_scope_value_as = { name = wealth value = 100 }
+		save_scope_value_as = { name = quality value = 100 }
+		save_scope_as = owner # the artifact visuals read scope:owner
+		create_artifact = {
+			name = tog_excalibur_name
+			description = tog_excalibur_description
+			template = tog_relic_template
+			type = sword
+			visuals = sword
+			wealth = 100
+			quality = 100
+			modifier = tog_excalibur_modifier
+			save_scope_as = tog_excalibur
+			decaying = no
+		}
+	}
+}

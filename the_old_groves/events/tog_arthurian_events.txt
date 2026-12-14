@@ -425,3 +425,145 @@ tog_arthur.0030 = {
 		name = tog_arthur.0030.none
 	}
 }
+
+# 0040 the dream of the Lady of the Lake (story, four to eight months after the Table)
+# 0041 the lake of Môn: the offering (the spear of Lug, or gold)
+# 0042 the sword of Nuada is given back: Excalibur
+
+# A woman standing on the water of a lake calls you to Môn. If Lailoken is alive and
+# at court, he reads the dream (Merlin leads Arthur to the lake in the legend).
+tog_arthur.0040 = {
+	type = character_event
+	title = tog_arthur.0040.t
+	desc = {
+		desc = tog_arthur.0040.desc
+		triggered_desc = {
+			trigger = { exists = scope:tog_lailoken }
+			desc = tog_arthur.0040.desc_lailoken
+		}
+	}
+	theme = faith
+	override_background = { reference = bedchamber }
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+	right_portrait = {
+		character = scope:tog_lailoken
+		trigger = { exists = scope:tog_lailoken }
+		animation = personality_rational
+	}
+
+	immediate = {
+		random_owned_story = {
+			limit = { story_type = tog_story_round_table }
+			set_variable = { name = tog_rt_dream value = yes }
+		}
+		if = {
+			limit = { tog_lailoken_at_court_trigger = { OWNER = root } }
+			random_owned_story = {
+				limit = { story_type = tog_story_old_groves }
+				var:tog_lailoken = { save_scope_as = tog_lailoken }
+			}
+		}
+	}
+
+	option = {
+		name = tog_arthur.0040.a
+		custom_tooltip = tog_arthur.0040.a.tt
+	}
+}
+
+# At the lake: a woman in white asks what you have brought. Nobody knows who she is.
+# You may leave and come back later: the travel decision stays open.
+tog_arthur.0041 = {
+	type = character_event
+	title = tog_arthur.0041.t
+	desc = tog_arthur.0041.desc
+	theme = faith
+	override_background = { reference = wilderness_wetlands }
+	left_portrait = {
+		character = root
+		animation = interested
+	}
+
+	trigger = {
+		NOT = { exists = global_var:tog_excalibur_found }
+	}
+
+	# The spear of Lug: whoever owns it gives it.
+	option = {
+		name = tog_arthur.0041.a
+		trigger = { tog_has_spear_of_lug_trigger = yes }
+		custom_tooltip = tog_arthur.0041.a.tt
+		custom_tooltip = tog_arthur.0041.gift_tt
+		hidden_effect = {
+			random_character_artifact = {
+				limit = { has_artifact_modifier = tog_spear_of_lug_modifier }
+				save_scope_as = tog_offered_spear
+			}
+			destroy_artifact = scope:tog_offered_spear
+			save_scope_value_as = { name = tog_offering value = flag:spear }
+			trigger_event = tog_arthur.0042
+		}
+	}
+
+	# Gold, the price of the spear: only without the spear. Greyed out when short.
+	option = {
+		name = tog_arthur.0041.b
+		trigger = {
+			tog_has_spear_of_lug_trigger = no
+			short_term_gold >= major_gold_value
+		}
+		show_as_unavailable = { tog_has_spear_of_lug_trigger = no }
+		remove_short_term_gold = major_gold_value
+		custom_tooltip = tog_arthur.0041.gift_tt
+		hidden_effect = {
+			save_scope_value_as = { name = tog_offering value = flag:gold }
+			trigger_event = tog_arthur.0042
+		}
+	}
+
+	# Nothing fit to give: come back later.
+	option = {
+		name = tog_arthur.0041.c
+		custom_tooltip = tog_arthur.0041.c.tt
+		hidden_effect = { tog_travel_home_effect = yes }
+	}
+}
+
+# She walks into the lake and comes back with the sword. At dawn the shore is empty.
+tog_arthur.0042 = {
+	type = character_event
+	title = tog_arthur.0042.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:tog_offering ?= flag:spear }
+				desc = tog_arthur.0042.desc_spear
+			}
+			desc = tog_arthur.0042.desc_gold
+		}
+		desc = tog_arthur.0042.desc
+	}
+	theme = faith
+	override_background = { reference = wilderness_wetlands }
+	override_sound = { reference = "event:/MUSIC/Cues/Events/Positive/mx_cue_postive_effect" }
+	left_portrait = {
+		character = root
+		animation = admiration
+	}
+
+	option = {
+		name = tog_arthur.0042.a
+		play_music_cue = "mx_cue_legend"
+		tog_create_excalibur_effect = yes
+		hidden_effect = {
+			random_owned_story = {
+				limit = { story_type = tog_story_round_table }
+				set_variable = { name = tog_rt_sword value = scope:tog_excalibur }
+			}
+			tog_travel_home_effect = yes
+		}
+	}
+}
