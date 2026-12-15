@@ -1439,7 +1439,7 @@ tog_start_steal_scheme_effect = {
 			dynasty = none
 			location = root.location
 			trait = tog_cloistered
-			trait = scholar
+			trait = erudite
 			learning = 14
 			save_scope_as = tog_librarian
 		}
